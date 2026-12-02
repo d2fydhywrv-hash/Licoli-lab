@@ -1,0 +1,9 @@
+{
+  "name": "LICOLI LAB",
+  "short_name": "LICOLI LAB",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f5f2",
+  "theme_color": "#f5f5f2",
+  "description": "Gestione delle colture di lievito madre liquido, rinfreschi e fermentazioni."
+}

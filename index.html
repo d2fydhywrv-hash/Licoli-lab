@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="LICOLI LAB">
+<link rel="manifest" href="manifest.webmanifest">
+<title>LICOLI LAB</title>
+<style>
+:root{--bg:#f5f5f2;--card:#fff;--ink:#20231f;--muted:#777d75;--line:#e7e9e3;--green:#365b48;--green2:#e8f0e9;--amber:#9a6a22;--red:#a84b42;--shadow:0 5px 22px #20231f0a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{padding:22px 18px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#f5f5f2ed;backdrop-filter:blur(16px);z-index:5}
+.brand{font-size:20px;font-weight:800;letter-spacing:-.7px}.brand span{color:var(--green)}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+main{max-width:760px;margin:auto;padding:8px 16px 28px}.screen{display:none}.screen.active{display:block}
+h1{font-size:27px;letter-spacing:-1px;margin:12px 0 5px}h2{font-size:18px;margin:4px 0 12px;letter-spacing:-.3px}h3{font-size:14px;margin:0 0 8px}
+.muted{color:var(--muted)}.small{font-size:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:#fafbf8;border:1px solid var(--line);border-radius:14px;padding:12px}.stat b{display:block;font-size:21px;margin-top:5px}
+button,.btn{border:0;border-radius:12px;padding:12px 15px;background:var(--green);color:white;font-weight:650;font-size:14px;cursor:pointer}.secondary{background:var(--green2);color:var(--green)}.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}.danger{background:#faeeec;color:var(--red)}button:active{transform:scale(.98)}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;background:#fff;padding:12px;font:inherit;color:var(--ink);margin:5px 0 12px;outline:none}
+label{font-size:12px;font-weight:650;color:var(--muted);display:block;margin-top:8px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:10}
+.tabs button{background:transparent;color:var(--muted);padding:7px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;min-width:55px}.tabs button.active{color:var(--green)}.ico{font-size:19px;line-height:20px}
+.pill{display:inline-block;background:var(--green2);color:var(--green);padding:5px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.item{border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0;background:#fff}.item p{margin:5px 0}.bar{height:8px;background:#edf0e9;border-radius:10px;overflow:hidden;margin:10px 0}.bar>i{display:block;height:100%;background:#78977f;width:0}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}.result{font-size:25px;font-weight:800;letter-spacing:-.8px}.notice{background:#f5f1e8;color:#745b2e;padding:12px;border-radius:12px;font-size:12px;line-height:1.45}
+.empty{text-align:center;padding:25px 12px;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+.hidden{display:none!important}
+@media(min-width:650px){main{padding-top:20px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">LICOLI <span>LAB</span></div><div class="sub">Il laboratorio del tuo lievito</div></div><div class="pill" id="today"></div></header>
+<main>
+<section class="screen active" id="home">
+<h1>Buongiorno 👋</h1><p class="muted">Tieni sotto controllo le tue colture.</p>
+<div class="grid">
+ <div class="stat"><span class="small muted">Colture attive</span><b id="statCultures">0</b></div>
+ <div class="stat"><span class="small muted">Attività registrate</span><b id="statLogs">0</b></div>
+</div>
+<div class="row" style="margin-top:22px"><h2>Le tue colture</h2><button onclick="openCultureForm()">＋ Aggiungi</button></div>
+<div id="homeCultures"></div>
+<div class="card"><h2>Promemoria</h2><div id="reminderList" class="muted small">Nessun promemoria programmato.</div></div>
+<div class="notice">I dati di questa versione vengono salvati su questo dispositivo. Per non perderli, usa periodicamente Esporta backup.</div>
+</section>
+
+<section class="screen" id="cultures">
+<div class="row"><div><h1>Colture</h1><p class="muted">Gestisci più LICOLI separatamente.</p></div><button onclick="openCultureForm()">＋ Nuova</button></div>
+<div id="cultureList"></div>
+</section>
+
+<section class="screen" id="feed">
+<h1>Calcolo rinfresco</h1><p class="muted">Imposta il rapporto e calcola le quantità.</p>
+<div class="card">
+<label>Coltura</label><select id="feedCulture"></select>
+<label>LICOLI di partenza (g)</label><input id="starter" type="number" min="0" step="0.1" value="100">
+<label>Rapporto farina rispetto allo starter</label><input id="flourRatio" type="number" min="0" step="0.05" value="1">
+<label>Rapporto acqua rispetto allo starter</label><input id="waterRatio" type="number" min="0" step="0.05" value="1">
+<p class="small muted">Le quantità vengono calcolate usando il rapporto in peso tra starter, farina e acqua.</p>
+<div class="grid">
+<div class="stat"><span class="small muted">Farina da aggiungere</span><b id="calcFlour">100 g</b></div>
+<div class="stat"><span class="small muted">Acqua da aggiungere</span><b id="calcWater">100 g</b></div>
+</div>
+<hr><span class="small muted">Totale dopo il rinfresco</span><div class="result" id="calcTotal">300 g</div>
+<p class="small muted" id="calcNote">Rapporto 1 : 1 : 1</p>
+<button style="width:100%" onclick="saveFeedLog()">Registra questo rinfresco</button>
+</div>
+<div class="notice">Il calcolo usa i rapporti in peso inseriti. L'idratazione descrive il rapporto acqua/farina complessivo della coltura solo se conosciamo anche l'idratazione iniziale dello starter.</div>
+</section>
+
+<section class="screen" id="ferment">
+<h1>Fermentazione</h1><p class="muted">Registra la crescita, non affidarti soltanto all'orologio.</p>
+<div class="card">
+<label>Coltura</label><select id="fermentCulture"></select>
+<div class="grid">
+<div><label>Data e ora inizio</label><input id="ferStart" type="datetime-local"></div>
+<div><label>Temperatura (°C)</label><input id="ferTemp" type="number" step=".1" value="26"></div>
+<div><label>Volume iniziale (ml o livello)</label><input id="ferInitial" type="number" step=".1" placeholder="es. 5"></div>
+<div><label>Volume massimo</label><input id="ferPeak" type="number" step=".1" placeholder="es. 10"></div>
+</div>
+<label>Ora del picco</label><input id="ferPeakTime" type="datetime-local">
+<label>Ora inizio collasso</label><input id="ferCollapseTime" type="datetime-local">
+<label>Osservazioni</label><textarea id="ferNotes" rows="3" placeholder="Bolle, odore, consistenza, andamento..."></textarea>
+<button style="width:100%" onclick="saveFermentation()">Salva osservazione</button>
+</div>
+<div class="card"><h2>Ultime osservazioni</h2><div id="fermentHistory" class="small muted">Nessuna osservazione registrata.</div></div>
+</section>
+
+<section class="screen" id="diary">
+<div class="row"><div><h1>Diario</h1><p class="muted">La storia delle tue colture.</p></div><button class="secondary" onclick="exportCSV()">Esporta CSV</button></div>
+<div id="diaryList"></div>
+<div class="card"><h2>Backup completo</h2><p class="small muted">Esporta o ripristina colture, rinfreschi e osservazioni.</p><div class="actions"><button onclick="backup()">Esporta backup</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">Importa backup</button></div><input id="restoreFile" type="file" accept="application/json" class="hidden" onchange="restoreBackup(event)"></div>
+<div class="card"><h2>Stampa diario</h2><p class="small muted">Apri la stampa iOS e scegli “Salva su File” o “Salva come PDF”.</p><button class="secondary" onclick="window.print()">Stampa / PDF</button></div>
+</section>
+
+<section class="screen" id="settings">
+<h1>Impostazioni</h1><p class="muted">Preferenze e promemoria.</p>
+<div class="card"><h2>Promemoria</h2>
+<label>Nome promemoria</label><input id="remTitle" placeholder="es. Controllare il LICOLI">
+<label>Data e ora</label><input id="remDate" type="datetime-local">
+<button onclick="addReminder()">Aggiungi promemoria</button>
+<div id="settingsReminders"></div>
+</div>
+<div class="card"><h2>Notifiche</h2><p class="small muted">Questa prima versione registra le scadenze e le mostra nell'app. Le notifiche di sistema quando l'app è chiusa richiedono un servizio push e un'installazione su sito HTTPS: le aggiungeremo in una fase successiva.</p></div>
+<div class="card"><h2>Dati</h2><p class="small muted">I dati restano nel browser di questo dispositivo. Se cancelli i dati del sito o cambi telefono, potresti perderli: esporta un backup.</p><button class="danger" onclick="if(confirm('Vuoi cancellare tutti i dati? Questa operazione non si può annullare.')){localStorage.removeItem(KEY);location.reload()}">Cancella tutti i dati</button></div>
+</section>
+</main>
+<nav class="tabs">
+<button class="active" data-tab="home"><span class="ico">⌂</span>Home</button>
+<button data-tab="cultures"><span class="ico">◉</span>Colture</button>
+<button data-tab="feed"><span class="ico">⚖</span>Rinfresco</button>
+<button data-tab="ferment"><span class="ico">◷</span>Fermenta</button>
+<button data-tab="diary"><span class="ico">▤</span>Diario</button>
+<button data-tab="settings"><span class="ico">⚙</span>Altro</button>
+</nav>
+
+<dialog id="cultureDialog" style="border:0;border-radius:20px;width:min(92%,480px);padding:20px">
+<form method="dialog" id="cultureForm">
+<div class="row"><h2 id="cultureDialogTitle">Nuova coltura</h2><button class="ghost" value="cancel">✕</button></div>
+<input type="hidden" id="cultureId">
+<label>Nome della coltura</label><input id="cultureName" required placeholder="es. LICOLI principale">
+<label>Farina prevalente</label><input id="cultureFlour" placeholder="es. Farina 0, segale...">
+<label>Idratazione (%)</label><input id="cultureHydration" type="number" value="100" min="1">
+<label>Data di creazione</label><input id="cultureCreated" type="date">
+<label>Note</label><textarea id="cultureNotes" rows="2"></textarea>
+<div class="actions"><button type="button" class="secondary" onclick="deleteCulture()">Elimina</button><button type="submit">Salva coltura</button></div>
+</form>
+</dialog>
+<script>
+const KEY='licoli-lab-v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{cultures:[],logs:[],fermentations:[],reminders:[]};
+const $=id=>document.getElementById(id);
+const fmt=n=>`${Number(n.toFixed(1))} g`;
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function dateLabel(s){if(!s)return '—';return new Date(s).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'})}
+function cultureName(id){return db.cultures.find(c=>c.id===id)?.name||'Coltura eliminata'}
+function switchTab(tab){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+$('today').textContent=new Date().toLocaleDateString('it-IT',{day:'2-digit',month:'short'});
+function openCultureForm(id){let c=db.cultures.find(x=>x.id===id);$('cultureId').value=c?.id||'';$('cultureName').value=c?.name||'';$('cultureFlour').value=c?.flour||'';$('cultureHydration').value=c?.hydration??100;$('cultureCreated').value=c?.created||new Date().toISOString().slice(0,10);$('cultureNotes').value=c?.notes||'';$('cultureDialogTitle').textContent=c?'Modifica coltura':'Nuova coltura';$('cultureDialog').showModal()}
+$('cultureForm').addEventListener('submit',e=>{e.preventDefault();let id=$('cultureId').value||crypto.randomUUID();let c={id,name:$('cultureName').value.trim(),flour:$('cultureFlour').value.trim(),hydration:Number($('cultureHydration').value),created:$('cultureCreated').value,notes:$('cultureNotes').value};let i=db.cultures.findIndex(x=>x.id===id);if(i>=0)db.cultures[i]=c;else db.cultures.push(c);$('cultureDialog').close();persist()});
+function deleteCulture(){let id=$('cultureId').value;if(id&&confirm('Eliminare questa coltura?')){db.cultures=db.cultures.filter(c=>c.id!==id);$('cultureDialog').close();persist()}}
+function populateSelects(){['feedCulture','fermentCulture'].forEach(id=>{let s=$(id),old=s.value;s.innerHTML=db.cultures.map(c=>`<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');if(db.cultures.some(c=>c.id===old))s.value=old})}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ populateSelects();$('statCultures').textContent=db.cultures.length;$('statLogs').textContent=db.logs.length+db.fermentations.length;
+ let cards=db.cultures.map(c=>`<div class="item"><div class="row"><div><b>${escapeHtml(c.name)}</b><div class="small muted">${escapeHtml(c.flour||'Farina non indicata')} · ${c.hydration}% idratazione</div></div><button class="secondary" onclick="openCultureForm('${c.id}')">Apri</button></div>${c.notes?`<p class="small muted">${escapeHtml(c.notes)}</p>`:''}</div>`).join('');
+ $('homeCultures').innerHTML=cards||'<div class="empty">Non hai ancora creato una coltura.<br>Aggiungine una per iniziare.</div>';$('cultureList').innerHTML=cards||'<div class="empty">Nessuna coltura registrata.</div>';
+ let rem=db.reminders.filter(r=>!r.done).sort((a,b)=>a.date.localeCompare(b.date));$('reminderList').innerHTML=rem.length?rem.map(r=>`<div class="item"><b>${escapeHtml(r.title)}</b><p class="small muted">${dateLabel(r.date)}</p></div>`).join(''):'Nessun promemoria programmato.';
+ $('settingsReminders').innerHTML=db.reminders.map((r,i)=>`<div class="item row"><div><b>${escapeHtml(r.title)}</b><div class="small muted">${dateLabel(r.date)}</div></div><button class="danger" onclick="removeReminder(${i})">×</button></div>`).join('');
+ $('fermentHistory').innerHTML=db.fermentations.slice().reverse().slice(0,8).map(f=>`<div class="item"><b>${escapeHtml(cultureName(f.cultureId))}</b><p class="small muted">${dateLabel(f.start)} · ${f.temp} °C</p><p class="small">Iniziale: ${f.initial||'—'} · Picco: ${f.peak||'—'} · Collasso: ${dateLabel(f.collapseTime)}</p></div>`).join('')||'Nessuna osservazione registrata.';
+ $('diaryList').innerHTML=[...db.logs.map(x=>({...x,type:'Rinfresco'})),...db.fermentations.map(x=>({...x,type:'Fermentazione'}))].sort((a,b)=>(b.created||b.start).localeCompare(a.created||a.start)).map(x=>`<div class="item"><span class="pill">${x.type}</span><b style="margin-left:7px">${escapeHtml(cultureName(x.cultureId))}</b><p class="small muted">${dateLabel(x.created||x.start)}</p><p class="small">${escapeHtml(x.description||x.notes||'')}</p></div>`).join('')||'<div class="empty">Il diario è ancora vuoto.</div>';
+ calculate();
+}
+function calculate(){let s=Number($('starter').value)||0,fr=Number($('flourRatio').value)||0,wr=Number($('waterRatio').value)||0;let f=s*fr,w=s*wr;$('calcFlour').textContent=fmt(f);$('calcWater').textContent=fmt(w);$('calcTotal').textContent=fmt(s+f+w);$('calcNote').textContent=`Rapporto starter : farina : acqua = 1 : ${fr} : ${wr}`;}
+['starter','flourRatio','waterRatio'].forEach(id=>$(id).addEventListener('input',calculate));
+function saveFeedLog(){let id=$('feedCulture').value;if(!id){alert('Crea prima una coltura.');return}let s=Number($('starter').value)||0,f=s*(Number($('flourRatio').value)||0),w=s*(Number($('waterRatio').value)||0);db.logs.push({cultureId:id,created:new Date().toISOString(),description:`Rinfresco: ${fmt(s)} starter + ${fmt(f)} farina + ${fmt(w)} acqua. Totale ${fmt(s+f+w)}.`});persist();alert('Rinfresco registrato nel diario.')}
+function saveFermentation(){let id=$('fermentCulture').value;if(!id){alert('Crea prima una coltura.');return}db.fermentations.push({cultureId:id,start:$('ferStart').value||new Date().toISOString(),temp:$('ferTemp').value,initial:$('ferInitial').value,peak:$('ferPeak').value,peakTime:$('ferPeakTime').value,collapseTime:$('ferCollapseTime').value,notes:$('ferNotes').value,created:new Date().toISOString()});$('ferNotes').value='';persist();alert('Osservazione salvata.')}
+function addReminder(){let title=$('remTitle').value.trim(),date=$('remDate').value;if(!title||!date){alert('Inserisci nome e data del promemoria.');return}db.reminders.push({title,date,done:false});$('remTitle').value='';persist()}
+function removeReminder(i){db.reminders.splice(i,1);persist()}
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});download(blob,'licoli-lab-backup.json')}
+function exportCSV(){let rows=[['tipo','coltura','data','dettagli']];db.logs.forEach(x=>rows.push(['Rinfresco',cultureName(x.cultureId),x.created,x.description]));db.fermentations.forEach(x=>rows.push(['Fermentazione',cultureName(x.cultureId),x.start,`Temp ${x.temp}; iniziale ${x.initial}; picco ${x.peak}; collasso ${x.collapseTime}; ${x.notes}`]));let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'licoli-lab-diario.csv')}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function restoreBackup(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.cultures)||!Array.isArray(x.logs))throw 0;if(confirm('Sostituire i dati attuali con il backup?')){db=x;persist();alert('Backup ripristinato.')}}catch(err){alert('File di backup non valido.')}};r.readAsText(file)}
+$('ferStart').value=new Date().toISOString().slice(0,16);
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
